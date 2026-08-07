@@ -3,6 +3,7 @@ import {action, observable} from 'mobx';
 import {translate} from 'sulu-admin-bundle/utils';
 import {Dialog, Input} from "sulu-admin-bundle/components";
 import {AbstractListToolbarAction} from 'sulu-admin-bundle/views';
+
 export default class GeneratePDFToolbarAction extends AbstractListToolbarAction {
     @observable showDialog = false;
     @observable amount = undefined;
