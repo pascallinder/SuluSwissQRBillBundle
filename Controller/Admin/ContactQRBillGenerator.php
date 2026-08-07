@@ -1,6 +1,7 @@
 <?php
 
 namespace Linderp\SuluSwissQRBillBundle\Controller\Admin;
+
 use Linderp\SuluSwissQRBillBundle\Service\PdfZipper;
 use Linderp\SuluSwissQRBillBundle\Service\QRBillPDFGenerator;
 use Linderp\SuluSwissQRBillBundle\Service\QRCodeGenerator;
@@ -12,11 +13,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 
-class ContactQRBillGenerator extends AbstractController{
-    public function __construct(private readonly QRBillPDFGenerator $qrBillPDFGenerator,
-                                private readonly ContactRepositoryInterface $contactRepository,
-                                private readonly QRCodeGenerator $qrCodeGenerator,
-                                private readonly PdfZipper $pdfZipper){}
+class ContactQRBillGenerator extends AbstractController
+{
+    public function __construct(
+        private readonly QRBillPDFGenerator $qrBillPDFGenerator,
+        private readonly ContactRepositoryInterface $contactRepository,
+        private readonly QRCodeGenerator $qrCodeGenerator,
+        private readonly PdfZipper $pdfZipper
+    ) {}
     #[Route(path: '/admin/api/qr-bill/generate', name: 'app.qr-bill.generate', methods: ['POST'])]
     public function generate(Request $request): BinaryFileResponse
     {
@@ -24,10 +28,10 @@ class ContactQRBillGenerator extends AbstractController{
         $contacts = $this->contactRepository->findByIds($request->getPayload()->all('ids'));
         $amount =  $request->getPayload()->get('amount');
         $files = [];
-        foreach ($contacts as $contact){
+        foreach ($contacts as $contact) {
             $qrBill = $this->qrCodeGenerator->generate($contact, $amount) ;
-            $files[strtolower($contact->getFirstName().'_'.$contact->getLastName().'.pdf')] =
-                $this->qrBillPDFGenerator->generate($qrBill);
+            $files[strtolower($contact->getFirstName() . '_' . $contact->getLastName() . '.pdf')]
+                = $this->qrBillPDFGenerator->generate($qrBill);
         }
         $response = new BinaryFileResponse($this->pdfZipper->zip($files));
         $response->headers->set('Content-Type', 'application/zip');
