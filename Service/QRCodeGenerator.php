@@ -14,9 +14,10 @@ readonly class QRCodeGenerator
 {
     public function __construct(
         private QRBillConfig $qrBillConfig
-    ){}
+    ) {}
 
-    public function generate(ContactInterface $contact, ?float $amount = null): QrBill{
+    public function generate(ContactInterface $contact, ?float $amount = null): QrBill
+    {
         $qrBill = QrBill::create();
         $qrBill->setCreditor(
             StructuredAddress::createWithStreet(
@@ -34,9 +35,9 @@ readonly class QRCodeGenerator
                 $this->qrBillConfig->iban
             )
         );
-        if(sizeof($contact->getAddresses())){
+        if (sizeof($contact->getAddresses())) {
             $address = $contact->getAddresses()[0];
-            if($address->getStreet() && $address->getZip() && $address->getCity()){
+            if ($address->getStreet() && $address->getZip() && $address->getCity()) {
                 $qrBill->setUltimateDebtor(StructuredAddress::createWithStreet(
                     $contact->getFirstName() . ' ' . $contact->getLastName(),
                     $address->getStreet(),
@@ -64,7 +65,7 @@ readonly class QRCodeGenerator
         return $qrBill;
     }
 
-    private function generateSCORReference(int $id, ): string
+    private function generateSCORReference(int $id): string
     {
         return $id . (new \DateTimeImmutable())->format('Ymd');
     }
