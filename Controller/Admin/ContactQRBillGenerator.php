@@ -24,12 +24,21 @@ class ContactQRBillGenerator extends AbstractController
     #[Route(path: '/admin/api/qr-bill/generate', name: 'app.qr-bill.generate', methods: ['POST'])]
     public function generate(Request $request): BinaryFileResponse
     {
+        $payload = $request->getPayload();
+        $contactIds = [];
+        foreach ($payload->all('ids') as $id) {
+            if (\is_int($id) || (\is_string($id) && \ctype_digit($id))) {
+                $contactIds[] = (int) $id;
+            }
+        }
+
         /** @var Contact[] $contacts */
-        $contacts = $this->contactRepository->findByIds($request->getPayload()->all('ids'));
-        $amount =  $request->getPayload()->get('amount');
+        $contacts = $this->contactRepository->findByIds($contactIds);
+        $amountValue = $payload->get('amount');
+        $amount = \is_numeric($amountValue) ? (float) $amountValue : null;
         $files = [];
         foreach ($contacts as $contact) {
-            $qrBill = $this->qrCodeGenerator->generate($contact, $amount) ;
+            $qrBill = $this->qrCodeGenerator->generate($contact, $amount);
             $files[strtolower($contact->getFirstName() . '_' . $contact->getLastName() . '.pdf')]
                 = $this->qrBillPDFGenerator->generate($qrBill);
         }

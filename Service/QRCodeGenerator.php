@@ -24,7 +24,7 @@ readonly class QRCodeGenerator
                 $this->qrBillConfig->name,
                 $this->qrBillConfig->street,
                 $this->qrBillConfig->buildingNumber,
-                $this->qrBillConfig->postalCode,
+                (string) $this->qrBillConfig->postalCode,
                 $this->qrBillConfig->city,
                 $this->qrBillConfig->country,
             )
@@ -35,8 +35,8 @@ readonly class QRCodeGenerator
                 $this->qrBillConfig->iban
             )
         );
-        if (sizeof($contact->getAddresses())) {
-            $address = $contact->getAddresses()[0];
+        $address = $contact->getAddresses()[0] ?? null;
+        if (null !== $address) {
             if ($address->getStreet() && $address->getZip() && $address->getCity()) {
                 $qrBill->setUltimateDebtor(StructuredAddress::createWithStreet(
                     $contact->getFirstName() . ' ' . $contact->getLastName(),
@@ -48,7 +48,6 @@ readonly class QRCodeGenerator
                 ));
             }
         }
-
 
         $qrBill->setPaymentAmountInformation(
             PaymentAmountInformation::create(
