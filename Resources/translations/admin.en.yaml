@@ -2,5 +2,6 @@ swiss-qr-bill:
     dialog:
         title: Invoice Generation
         description: Which amount should be used for the generation?
+        error: The QR invoices could not be generated.
     list:
         generate-pdf: Generate PDF Invoices

@@ -7,6 +7,7 @@ import {AbstractListToolbarAction} from 'sulu-admin-bundle/views';
 export default class GeneratePDFToolbarAction extends AbstractListToolbarAction {
     @observable showDialog = false;
     @observable amount = undefined;
+    @observable loading = false;
     getToolbarItemConfig() {
         return {
             icon: 'fa-file-invoice',
@@ -20,6 +21,7 @@ export default class GeneratePDFToolbarAction extends AbstractListToolbarAction 
         return (
             <Dialog
                 cancelText={translate("sulu_admin.cancel")}
+                confirmLoading={this.loading}
                 confirmText={translate("sulu_admin.ok")}
                 key="swiss-qr-bill.amount_dialog"
                 onCancel={this.handleDialogCancel.bind(this)}
@@ -46,35 +48,48 @@ export default class GeneratePDFToolbarAction extends AbstractListToolbarAction 
     }
 
     @action async handleDialogConfirm() {
-        this.showDialog = false;
+        this.loading = true;
         const store = this.listStore;
-        const response = await fetch('/admin/api/qr-bill/generate', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/zip',
-            },
-            body: JSON.stringify({
-                ids: store.selectionIds,
-                amount: isNaN(this.amount) ? parseFloat(this.amount):undefined
-            }),
-        })
+        const amount = parseFloat(this.amount);
+        try {
+            const response = await fetch('/admin/api/qr-bill/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/zip',
+                },
+                body: JSON.stringify({
+                    ids: store.selectionIds,
+                    amount: Number.isNaN(amount) ? undefined : amount,
+                }),
+            });
 
-        if (!response.ok) {
-            throw new Error('Failed to generate ZIP');
+            if (!response.ok) {
+                throw new Error('Failed to generate ZIP');
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+
+            a.href = url;
+            a.download = 'qr-bills.zip';
+            document.body.appendChild(a);
+            a.click();
+
+            a.remove();
+            URL.revokeObjectURL(url);
+            action(() => {
+                this.showDialog = false;
+            })();
+        } catch (error) {
+            action(() => {
+                this.list.errors.push(translate('swiss-qr-bill.dialog.error'));
+            })();
+        } finally {
+            action(() => {
+                this.loading = false;
+            })();
         }
-
-        const blob = await response.blob();
-
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-
-        a.href = url;
-        a.download = 'qr-bills.zip';
-        document.body.appendChild(a);
-        a.click();
-
-        a.remove();
-        URL.revokeObjectURL(url);
     };
 }

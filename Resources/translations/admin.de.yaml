@@ -2,5 +2,6 @@ swiss-qr-bill:
     dialog:
         title: Rechnungsgenerierung
         description: Welcher Betrag soll bei der Generierung verwendet werden?
+        error: Die QR-Rechnungen konnten nicht erstellt werden.
     list:
         generate-pdf: Generiere PDF Rechnungen
